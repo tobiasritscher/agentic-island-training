@@ -1,0 +1,30 @@
+{
+  "orders": [
+    {"id": "ORD-001", "title": "Housing batch A", "priority": 1, "status": "done"},
+    {"id": "ORD-002", "title": "Sensor bracket", "priority": 2, "status": "done"},
+    {"id": "ORD-003", "title": "Cable harness K12", "priority": 2, "status": "running"},
+    {"id": "ORD-004", "title": "Prototype cover", "priority": 3, "status": "cancelled"},
+    {"id": "ORD-005", "title": "Valve block", "priority": 1, "status": "running"},
+    {"id": "ORD-006", "title": "Gear set G4", "priority": 2, "status": "done"},
+    {"id": "ORD-007", "title": "Control panel front", "priority": 1, "status": "open"},
+    {"id": "ORD-008", "title": "Mounting rail", "priority": 3, "status": "done"},
+    {"id": "ORD-009", "title": "Pump housing", "priority": 2, "status": "running"},
+    {"id": "ORD-010", "title": "Spare part kit", "priority": 3, "status": "open"},
+    {"id": "ORD-011", "title": "Test adapter", "priority": 2, "status": "running"},
+    {"id": "ORD-012", "title": "Housing batch B", "priority": 1, "status": "running"}
+  ],
+  "runs": [
+    {"id": "RUN-001", "order_id": "ORD-001", "machine": "mill-1", "result": "ok"},
+    {"id": "RUN-002", "order_id": "ORD-002", "machine": "press-2", "result": "ok"},
+    {"id": "RUN-003", "order_id": "ORD-003", "machine": "line-3", "result": "pending"},
+    {"id": "RUN-004", "order_id": "ORD-005", "machine": "mill-1", "result": "pending"},
+    {"id": "RUN-005", "order_id": "ORD-006", "machine": "lathe-1", "result": "failed"},
+    {"id": "RUN-006", "order_id": "ORD-006", "machine": "lathe-1", "result": "ok"},
+    {"id": "RUN-007", "order_id": "ORD-008", "machine": "press-2", "result": "ok"},
+    {"id": "RUN-008", "order_id": "ORD-009", "machine": "mill-2", "result": "pending"},
+    {"id": "RUN-009", "order_id": "ORD-011", "machine": "line-3", "result": "pending"},
+    {"id": "RUN-010", "order_id": "ORD-012", "machine": "mill-1", "result": "failed"},
+    {"id": "RUN-011", "order_id": "ORD-012", "machine": "mill-2", "result": "pending"},
+    {"id": "RUN-012", "order_id": "ORD-001", "machine": "mill-1", "result": "pending"}
+  ]
+}

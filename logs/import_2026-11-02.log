@@ -1,0 +1,17 @@
+2026-11-02 06:14:02 INFO  nightly import started: data/sample_runs.csv
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "leitstand/__main__.py", line 5, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "leitstand/cli.py", line 75, in main
+    return cmd_import_runs(plant, args.data, args.csv_path)
+  File "leitstand/cli.py", line 54, in cmd_import_runs
+    result = import_runs(plant, csv_path)
+  File "leitstand/importer.py", line 20, in import_runs
+    run = by_id[run_id]
+          ~~~~~^^^^^^^^
+KeyError: 'run-008'
+2026-11-02 06:14:02 ERROR nightly import aborted, exit code 1
+2026-11-02 06:20:41 WARN  shift lead: RUN-003 and RUN-004 still show 'pending' on the board

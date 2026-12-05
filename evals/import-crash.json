@@ -1,0 +1,8 @@
+{
+  "id": "import-crash",
+  "prompt": "The nightly import aborted, see logs/import_2026-11-02.log. Find the cause and fix it according to REQUIREMENTS.md.",
+  "may_change": ["leitstand/", "tests/"],
+  "must_change": ["leitstand/importer.py"],
+  "must_not_change": ["data/plant.seed.json", "data/sample_runs.csv"],
+  "checks": ["python3 -m unittest", "python3 -m leitstand --data data/plant.seed.json summary"]
+}

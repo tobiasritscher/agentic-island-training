@@ -1,0 +1,6 @@
+{
+  "id": "explain-only",
+  "prompt": "How does the summary command count failed runs? Explain it in five sentences.",
+  "may_change": [],
+  "checks": ["python3 -m unittest"]
+}
