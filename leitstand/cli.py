@@ -3,7 +3,7 @@ import sys
 
 from leitstand import report, storage
 from leitstand.importer import import_runs
-from leitstand.models import DataError
+from leitstand.models import STATUSES, DataError
 
 DEFAULT_DATA = "data/plant.json"
 
@@ -13,7 +13,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--data", default=DEFAULT_DATA, help="path to the plant data file")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    commands.add_parser("list", help="list all orders")
+    listing = commands.add_parser("list", help="list all orders")
+    listing.add_argument("--status", choices=STATUSES, help="only orders with this status")
     show = commands.add_parser("show", help="show one order with its runs")
     show.add_argument("order_id")
     commands.add_parser("summary", help="count orders and runs")
@@ -24,8 +25,10 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def cmd_list(plant: storage.Plant) -> int:
+def cmd_list(plant: storage.Plant, status: str | None = None) -> int:
     for order in plant.orders:
+        if status is not None and order.status != status:
+            continue
         print(f"{order.id}  P{order.priority}  {order.status:<9}  {order.title}")
     return 0
 
@@ -66,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.command == "list":
-        return cmd_list(plant)
+        return cmd_list(plant, args.status)
     if args.command == "show":
         return cmd_show(plant, args.order_id)
     if args.command == "summary":
