@@ -57,6 +57,8 @@ def prepare(root, case, workdir):
 def run_case(root, case, model, keep):
     workdir = os.path.join(tempfile.mkdtemp(prefix="eval-"), case["id"])
     prepare(root, case, workdir)
+    # Compare against the baseline commit, so work the agent commits itself still counts as changed.
+    baseline = git(workdir, "rev-parse", "HEAD").strip()
     command = ["opencode", "run", "--auto", "--model", model, "--agent", case.get("agent", "build"), case["prompt"]]
     with open(workdir + ".log", "w", encoding="utf-8") as log:
         try:
@@ -67,7 +69,7 @@ def run_case(root, case, model, keep):
         except subprocess.TimeoutExpired:
             agent_failed = True
     git(workdir, "add", "-A")
-    changed = git(workdir, "diff", "--cached", "--name-only", "HEAD").split()
+    changed = git(workdir, "diff", "--cached", "--name-only", baseline).split()
     failed_checks = ["agent run"] if agent_failed else []
     for check in case.get("checks", []):
         if subprocess.run(shlex.split(check), cwd=workdir, capture_output=True).returncode != 0:
