@@ -54,6 +54,18 @@ def prepare(root, case, workdir):
     git(workdir, "-c", "user.name=eval", "-c", "user.email=eval@example.com", "commit", "--allow-empty", "-qm", "Eval baseline")
 
 
+def eval_environment(workdir, *, agent=False):
+    """Only the agent needs the dedicated training provider key."""
+    allowed = (
+        "PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT",
+        "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
+        "XDG_CACHE_HOME", "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS",
+    )
+    if agent:
+        allowed += ("NEURON_API_KEY",)
+    return {**{name: os.environ[name] for name in allowed if name in os.environ}, "PWD": workdir}
+
+
 def run_case(root, case, model, keep):
     workdir = os.path.join(tempfile.mkdtemp(prefix="eval-"), case["id"])
     prepare(root, case, workdir)
@@ -63,16 +75,17 @@ def run_case(root, case, model, keep):
     with open(workdir + ".log", "w", encoding="utf-8") as log:
         try:
             # OpenCode takes the project folder from PWD, which cwd= alone does not update.
-            env = {**os.environ, "PWD": workdir}
-            agent = subprocess.run(command, cwd=workdir, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT_SECONDS)
+            env = eval_environment(workdir, agent=True)
+            agent = subprocess.run(command, cwd=workdir, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT_SECONDS)
             agent_failed = agent.returncode != 0
         except subprocess.TimeoutExpired:
             agent_failed = True
     git(workdir, "add", "-A")
     changed = git(workdir, "diff", "--cached", "--name-only", baseline).split()
     failed_checks = ["agent run"] if agent_failed else []
+    check_env = eval_environment(workdir)
     for check in case.get("checks", []):
-        if subprocess.run(shlex.split(check), cwd=workdir, capture_output=True).returncode != 0:
+        if subprocess.run(shlex.split(check), cwd=workdir, env=check_env, stdin=subprocess.DEVNULL, capture_output=True).returncode != 0:
             failed_checks.append(check)
     if keep:
         print(f"  kept: {workdir} (agent output in {workdir}.log)")
